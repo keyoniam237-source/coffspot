@@ -513,11 +513,24 @@ async function searchGoogle() {
       photo: p.photos?.[0]?.getURI({ maxWidth: 400 }), mapsUrl: p.googleMapsURI, partner: findPartner(p.displayName, lat, lng), dist: km(center, { lat, lng }) };
   }));
 }
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+async function overpass(q) {
+  let last;
+  for (const url of OVERPASS) {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+      const r = await fetch(url + "?data=" + encodeURIComponent(q), { signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) throw new Error(url + " " + r.status);
+      return await r.json();
+    } catch (e) { last = e; console.warn("Overpass gagal:", e.message || e); }
+  }
+  throw last;
+}
 async function searchOSM() {
   const a = `(around:${radius},${center.lat},${center.lng})`;
   const q = `[out:json][timeout:20];(nwr["amenity"="cafe"]${a};nwr["shop"="coffee"]${a};);out center tags 80;`;
-  const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-  const d = await r.json();
+  const d = await overpass(q);
   return d.elements.filter(e => e.tags?.name).map(e => {
     const lat = e.lat ?? e.center.lat, lng = e.lon ?? e.center.lon, t = e.tags;
     const partner = findPartner(t.name, lat, lng);
