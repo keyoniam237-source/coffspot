@@ -210,6 +210,7 @@
   .me{width:22px;height:22px;border-radius:50%;background:var(--location);border:4px solid #fff;box-shadow:0 0 0 8px rgba(25,118,210,.22);transform:translate(-50%,-50%)}
   .leaflet-container{background:#F5EFE6;font-family:inherit}
   .leaflet-div-icon{background:none;border:none}
+  .leaflet-tile-pane{filter:saturate(.7) sepia(.12) brightness(1.02)}
   .leaflet-control-attribution{background:rgba(255,255,255,.8)!important;color:#757575!important;font-size:10px!important}
   .leaflet-control-attribution a{color:#8D5A3B!important}
   .leaflet-top.leaflet-right{top:auto}
@@ -408,7 +409,7 @@ const MapX = {
     if (!window.L) { $("#map").innerHTML = '<div class="map-ph">Peta tidak bisa dimuat. Cek koneksi internet.</div>'; return; }
     $("#map").innerHTML = ""; this.kind = "leaflet";
     this.m = L.map("map", { zoomControl: false }).setView([-7.575, 110.82], 13);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>' }).addTo(this.m);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(this.m);
   },
   clear() { this.layers.forEach(l => this.kind === "google" ? l.setMap(null) : l.remove()); this.layers = []; },
   html(el, lat, lng, onClick, z) {
@@ -574,7 +575,7 @@ function render() {
     + `<p class="src">${MapX.kind === "google" ? "Data tempat, rating & ulasan: Google Maps" : "Data tempat: © OpenStreetMap contributors"}</p>`;
 }
 function renderIntro() {
-  $("#list").innerHTML = `<div class="card-msg hint"><h3>📍 Spill kopi terdekat</h3>Tap tombol <b>panah hijau</b> buat pakai GPS, atau ketik daerah di atas — misalnya <b>Kratonan Solo</b>.
+  $("#list").innerHTML = `<div class="card-msg hint"><h3>📍 Spill kopi terdekat</h3>Tap tombol <b>panah</b> buat pakai GPS, atau ketik daerah di atas — misalnya <b>Kratonan Solo</b>.
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-lime" onclick="locateMe()">${I.route}Pakai lokasiku</button><button class="btn b-dark" onclick="demoSolo()">Coba: Solo</button></div></div>
     <h4 style="margin:6px 4px 10px;font-size:14px;color:var(--muted)">⭐ Mitra Coffspot</h4>`
     + PARTNERS.map(pt => spotHTML(fromPartner(pt))).join("") + (MapX.kind === "google" ? "" : keyHint(false));
